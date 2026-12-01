@@ -38,9 +38,9 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 ![nhãn 1ec8b76a.png](../labels_carla/overlay/1ec8b76a.png)
 
-- Hiện trạng: Buýt ngang đường, người bị thân cây chắn một phần phía trước bên trái — ca che khuất hiếm hoi của lô. Xe con đỏ ở rất xa bên phải. Đường khô, không vệt mưa. 34 object vis<0.25, 31 object bbox null.
-- Nhận xét nhãn: Box person 44×123 nhưng vis 1.00 là **sai thực tế**: người bị cây che thì visibility phải nhỏ hơn 1. Box car 129×39 vis 1.00 cho xe đỏ rất xa — diện tích hợp lệ nhưng mắt thường khó nhận, cần cân nhắc khi giữ.
-- Cần cải thiện kịch bản: Sửa cách tính visibility: cắt mask theo occluder (cây, trụ) rồi mới tính tỉ lệ pixel nhìn thấy. Xe con phía trước nên đặt cách 15–25 m để tạo ca 'buýt + xe con + người' cùng khung.
+- Hiện trạng: Buýt ngang đường; người đi bộ đứng trên vỉa hè sát cạnh thân cây và **không bị che** (cây nằm ở mép trái, người thấy rõ toàn thân). Chính thân cây mới cắt qua buýt nên buýt bị che một phần. Xe con đỏ rất xa bên phải. Đường khô, không vệt mưa. 34 object vis<0.25, 31 object bbox null.
+- Nhận xét nhãn: Box person 44×123 vis 1.00 là **đúng** vì người không bị che. Box buýt vis 0.93 — thấp bất thường so với mức ~0.98 của cả lô, phản ánh đúng phần buýt bị thân cây che. Box car 129×39 vis 1.00 cho xe đỏ rất xa — diện tích hợp lệ nhưng mắt thường khó nhận, cân nhắc khi giữ.
+- Cần cải thiện kịch bản: Muốn có ca che khuất thật thì đặt người ló ra sau thân cây (hoặc sau buýt) chứ không đứng cạnh; hoặc bỏ cây khỏi quỹ đạo buýt nếu không có ý đồ che. Xe con phía trước nên đặt cách 15–25 m để có ca 'buýt + xe con + người' cùng khung.
 
 ## 05. 2b359456.png
 
@@ -129,7 +129,7 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 ![nhãn 659549ba.png](../labels_carla/overlay/659549ba.png)
 
 - Hiện trạng: Buýt ngang, người băng qua; có xe con tối màu phía sau bên trái. Đường khô, ánh đèn đường. 25 object vis<0.25, 24 bbox null.
-- Nhận xét nhãn: Box car 23×6 vis 0.03 — **lọc** vì quá nhỏ. Box bus 533×216 vis 0.99, box person 36×113 vis 1.00 đạt.
+- Nhận xét nhãn: Box car 80×6 vis 0.03 — cao chỉ 6 px, **lọc** vì quá nhỏ. Box bus 533×216 vis 0.99, box person 36×113 vis 1.00 đạt.
 - Cần cải thiện kịch bản: Xe con nên ở 20–30 m và song song hướng đi để tạo ca 'buýt che người, xe con ló ra'.
 
 ## 14. 6b3f55f3.png
@@ -306,13 +306,13 @@ Kịch bản của lô: xem [SCENARIO.md](../SCENARIO.md). Mỗi ảnh điền 3
 
 - 3 vấn đề lặp lại nhiều nhất:
   1. **Mưa không tồn tại trong ảnh.** Cả 30 frame mặt đường khô hoặc chỉ hơi bóng; không có vệt giọt mưa, không bụi nước từ lốp, không giọt trên ống kính. Yêu cầu "mưa 42, sương 12" của S-01 chỉ đạt ở bước khai báo tham số, không đạt ở kết quả ảnh.
-  2. **Mật độ trong khung hình quá thấp so với cấu hình.** Trung bình mỗi frame chỉ 1 bus + 1 person; 18/30 frame **không có xe nào nhìn thấy được**; đa số phương tiện và người sinh ra có `bbox_xywh = null` (nhiều nhất 40 object ngoài khung ở frame 15). Ngoài ra 6/30 frame còn box quá nhỏ phải lọc (car 3×3, 6×2, 9×4, 23×6, 38×9, 77×5 px).
-  3. **Ca hiếm "người khuất sau xe buýt" thất bại.** `visibility` của người đi bộ bằng **1.00 ở cả 30 frame** — chưa từng có frame nào người bị che. Ngược lại buýt mới là vật bị che (frame 22: 0.86, 24: 0.66, 27: 0.80). Kèm theo hai lỗi nhãn: frame 24 box buýt trải qua cả trụ che nó (vi phạm quy tắc bbox bao phần nhìn thấy), frame 26/27 người bị che hoặc gần không thấy gì nhưng vis vẫn 1.00.
+  2. **Mật độ trong khung hình quá thấp so với cấu hình.** Trung bình mỗi frame chỉ 1 bus + 1 person; 20/30 frame **không có xe nào nhìn thấy được**; đa số phương tiện và người sinh ra có `bbox_xywh = null` (nhiều nhất 40 object ngoài khung ở frame 15). Ngoài ra 8/30 frame còn box quá nhỏ phải lọc (car 77×5, 82×18, 38×9, 80×6, 6×2, 3×3, 9×4, 81×11 px).
+  3. **Ca hiếm "người khuất sau xe buýt" thất bại.** `visibility` của người đi bộ luôn ≥0.999 (coi như 1.00) ở cả 30 frame — chưa từng có frame nào người bị che. Ngược lại buýt mới là vật bị che (frame 22: 0.86, 24: 0.66, 27: 0.80). Kèm theo lỗi nhãn: frame 24 box buýt trải qua cả trụ che nó (vi phạm quy tắc bbox bao phần nhìn thấy), và frame 24/27 người bị trụ che hoặc gần như không thấy vì thiếu sáng nhưng `visibility` vẫn ghi 1.00.
   - Điểm phụ: bánh xe buýt không chạm mặt đường ở cả 6 frame soi gần (01, 05, 06, 20, 24, 29); nền cảnh lặp (tường đá, nhà đỏ, bệnh viện, hầm chui); người đi bộ gần như cùng một model và tầm vóc, chỉ 2 frame có người thứ hai.
 
 - Tình huống còn thiếu:
   - Người bị **chính xe buýt** che 30–70% thân, người mới ló nửa thân từ sau buýt, trẻ em thấp hơn người lớn, người đang chạy, người đi ngược chiều.
-  - Buýt dừng mở cửa cho khách xuống; buýt chạy chếch 30–45° thay vì luôn vuông góc; buýt vào/sin ra hầm.
+  - Buýt dừng mở cửa cho khách xuống; buýt chạy chếch 30–45° thay vì luôn vuông góc; buýt vào/ra hầm.
   - Bối cảnh Việt Nam: xe máy cắt đầu buýt, xe khách, vạch zebra (chỉ 1 frame), đèn tín hiệu (chỉ 1 frame), đông người giờ tan tầm.
   - Thời tiết/ánh sáng: mưa thật + đường ướt phản chiếu, sương mù dày, ngược sáng bình minh, ca đêm chỉ có đèn pha.
 
